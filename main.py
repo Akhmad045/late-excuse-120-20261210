@@ -35,12 +35,15 @@ def main():
     print("wrote %d chars / %d bytes to /output/entry.txt"
           % (len(LINE), len(LINE.encode("utf-8"))))
     if "--self-test" in sys.argv:
-        with open("/output/entry.txt", encoding="utf-8") as f:
-            data = f.read()
+        with open("/output/entry.txt", "rb") as f:
+            raw = f.read()
+        data = raw.decode("utf-8")
         assert data == LINE, "entry.txt differs from LINE"
         assert "\n" not in data and "\r" not in data, "entry.txt is not one line"
         assert 1 <= len(data) <= 120, "entry.txt length out of gate"
         assert data.strip(), "entry.txt is only whitespace"
+        assert not raw.endswith(b"\n"), "entry.txt has a trailing newline"
+        assert "  " not in data, "entry.txt contains a double space"
         print("self-test OK: %d chars / %d bytes, one line, UTF-8"
               % (len(data), len(data.encode("utf-8"))))
 
